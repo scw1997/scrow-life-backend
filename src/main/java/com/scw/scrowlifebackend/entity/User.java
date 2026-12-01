@@ -1,9 +1,11 @@
-package com.scw.scrowlifebackend.mojo;
+package com.scw.scrowlifebackend.entity;
 
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonView;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +14,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @TableName("sys_user")
 public class User {
+    public interface PublicView {}
+    public interface InternalView extends PublicView {}
+
     @TableId(type = IdType.AUTO)
     @NotNull(message = "用户ID不能为空")
     private Integer id;

@@ -1,9 +1,8 @@
-package com.scw.scrowlifebackend.mojo;
+package com.scw.scrowlifebackend.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.scw.scrowlifebackend.mojo;
+package com.scw.scrowlifebackend.entity;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Encoders;
@@ -53,7 +53,7 @@ public final class Jwt {
                 .setId(java.util.UUID.randomUUID().toString()) // 唯一标识(JTI)，防重放攻击
                 .signWith(getSignKey(), SignatureAlgorithm.HS256); // HS256 算法签名
 
-        // 合并自定义声明
+        // 合并自定义声明（claims字段越多，Token越长）
         if (claims != null && !claims.isEmpty()) {
             builder.setClaims(claims);
         }

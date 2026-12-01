@@ -39,7 +39,7 @@ public class EmailCodeService {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(emailFrom);
         message.setTo(toEmail);
-        message.setSubject("【验证码】您的CodeYell验证码");
+        message.setSubject("【验证码】您的ScrowLife验证码");
         message.setText(String.format(
                 "您好，您的验证码为：%s\n\n该验证码%d分钟内有效，请勿泄露给他人。\n如非本人操作，请忽略此邮件。",
                 code, expires
@@ -47,7 +47,6 @@ public class EmailCodeService {
         emailSender.send(message);
         // 设置指定过期时间
         redisTemplate.opsForValue().set(redisMailCodeKey,code,expires,TimeUnit.MINUTES);
-        log.info("获取验证码1: {}", redisMailCodeKey,redisTemplate.opsForValue().get(redisMailCodeKey));
         //设置60s发送间隔
         redisTemplate.opsForValue().set(redisMailCodeRateKey, "1", 60, TimeUnit.SECONDS);
 
@@ -58,7 +57,6 @@ public class EmailCodeService {
     public Boolean checkCode(String code,String toEmail){
         String redisMailCodeKey = "email:code:"+ toEmail;
         String existedCode = redisTemplate.opsForValue().get(redisMailCodeKey);
-        log.info("获取验证码2: {},{}", redisMailCodeKey,existedCode);
         if(existedCode!=null && existedCode.equals(code)){
             return  true;
         }

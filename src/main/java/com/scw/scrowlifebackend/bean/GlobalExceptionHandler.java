@@ -1,8 +1,8 @@
 package com.scw.scrowlifebackend.bean;
 
 
-import com.scw.scrowlifebackend.mojo.MyException;
-import com.scw.scrowlifebackend.mojo.Response;
+import com.scw.scrowlifebackend.entity.MyException;
+import com.scw.scrowlifebackend.entity.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;

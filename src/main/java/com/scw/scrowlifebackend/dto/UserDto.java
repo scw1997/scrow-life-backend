@@ -8,9 +8,9 @@ import lombok.Data;
 public class UserDto {
     @NotBlank(message = "用户ID不可为空", groups = {UserGroup.UpdateUserGroup.class})
     private Integer id;
-    @NotBlank(message = "用户名不可为空", groups = {UserGroup.CreateUserGroup.class})
+    @NotBlank(message = "用户名不可为空", groups = {UserGroup.CreateUserGroup.class, UserGroup.LoginGroup.class})
     private String username;
-    @NotBlank(message = "密码不可为空", groups = {UserGroup.CreateUserGroup.class})
+    @NotBlank(message = "密码不可为空", groups = {UserGroup.CreateUserGroup.class, UserGroup.LoginGroup.class})
     private String password;
     @NotBlank(message = "邮箱不可为空", groups = {UserGroup.CreateUserGroup.class, UserGroup.SendCodeGroup.class})
     private String email;

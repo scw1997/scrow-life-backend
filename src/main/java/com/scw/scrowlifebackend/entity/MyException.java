@@ -1,8 +1,7 @@
-package com.scw.scrowlifebackend.mojo;
+package com.scw.scrowlifebackend.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.RequiredArgsConstructor;
 
 @Data
 @AllArgsConstructor

@@ -1,7 +1,7 @@
 package com.scw.scrowlifebackend.bean;
 
-import com.scw.scrowlifebackend.mojo.Jwt;
-import com.scw.scrowlifebackend.mojo.Response;
+import com.scw.scrowlifebackend.entity.Jwt;
+import com.scw.scrowlifebackend.entity.Response;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;

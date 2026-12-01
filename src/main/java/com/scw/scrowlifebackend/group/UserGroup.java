@@ -12,4 +12,6 @@ public interface UserGroup {
     }
     interface FindPwdGroup{
     }
+    interface LoginGroup  {
+    }
 }
