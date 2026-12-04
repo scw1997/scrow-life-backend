@@ -41,8 +41,7 @@ public class UserController {
     @GetMapping("/get_my_info")
     public Response getMyInfo(@RequestHeader("Authorization") String token) {
         String formatToken = token.startsWith("Bearer ") ? token.substring(7) : token;
-        int userid = (int)Jwt.getClaimFromToken(formatToken,"id");
-        log.info("userid: {}", userid);
+        int userid = Jwt.getClaim(formatToken,"id",Integer.class);
         User data = userService.getMyInfo(userid);
         return Response.success(data);
     }

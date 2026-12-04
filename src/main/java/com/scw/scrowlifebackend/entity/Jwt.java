@@ -18,89 +18,67 @@ import java.util.Map;
 public final class Jwt {
 
     // 生产环境建议从配置文件或环境变量中读取复杂密钥，严禁硬编码弱密码
-    private static final String SECRET_KEY = Encoders.BASE64.encode(Keys.secretKeyFor(SignatureAlgorithm.HS256).getEncoded());
+    private static final String SECRET = Encoders.BASE64.encode(Keys.secretKeyFor(SignatureAlgorithm.HS256).getEncoded());
 
-    // 默认过期时间：30分钟（毫秒）
-    public static final long EXPIRATION_MS = 30 * 60 * 1000L;
+    // 过期时间：24 小时（单位毫秒）
+    public static final long EXPIRE_MILLIS = 1000L * 60 * 60 * 24;
 
-    /**
-     * 私有化构造器，防止外部实例化和子类继承
-     */
-    private Jwt() {
+    // 静态字段初始化，无需 init() 方法
+    private static final SecretKey KEY =
+            Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+
+    private void JwtUtil() {
+        // 防止实例化
         throw new UnsupportedOperationException("Utility class cannot be instantiated");
     }
 
-    /**
-     * 获取签名密钥对象
-     * 使用 HS256 算法时，密钥长度必须 >= 256位 (32字节)，否则会抛出 WeakKeyException
-     */
-    private static SecretKey getSignKey() {
-        return Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
-    }
-    private static boolean isStandardClaim(String key) {
-        return "sub".equals(key) || "iat".equals(key) || "exp".equals(key)
-                || "jti".equals(key) || "iss".equals(key) || "nbf".equals(key);
-    }
-
-    /**
-     * 生成 JWT Token
-     * @param subject 主题（通常是用户ID或用户名）
-     * @param claims 自定义载荷数据（如角色、权限等）
-     * @return JWT 字符串
-     */
+    /** 生成 token */
     public static String generateToken(String subject, Map<String, Object> claims) {
-        Date now = new Date();
-        Date expireDate = new Date(now.getTime() + EXPIRATION_MS);
-
-        JwtBuilder builder = Jwts.builder()
-                .setSubject(subject)                    // 设置主题
-                .setIssuedAt(now)                       // 签发时间
-                .setExpiration(expireDate)              // 过期时间
-                .setId(java.util.UUID.randomUUID().toString()) // 唯一标识(JTI)，防重放攻击
-                .signWith(getSignKey(), SignatureAlgorithm.HS256); // HS256 算法签名
-
-        // 合并自定义声明（claims字段越多，Token越长）
-        if (claims != null && !claims.isEmpty()) {
-                builder.setClaims(claims);
-
-        }
-
-        return builder.compact(); // 触发编码与签名，输出最终Token字符串
+        long now = System.currentTimeMillis();
+        return Jwts.builder()
+                .subject(subject) //主题
+                .claims(claims) //自定义载荷数据
+                .issuedAt(new Date(now)) //签发时间
+                .expiration(new Date(now + EXPIRE_MILLIS)) //过期时间
+                .signWith(KEY) //签名算法
+                .compact(); //生成 token
     }
 
-    public static Claims parseToken(String token) {
-        try {
-            return Jwts.parserBuilder()
-                    .setSigningKey(getSignKey()) // 必须使用相同的密钥进行验签
-                    .build()
-                    .parseClaimsJws(token)       // 解析并验证签名和有效期
-                    .getBody();                  // 获取 Payload
-        } catch (ExpiredJwtException e) {
-            //token过期
-            throw new RuntimeException("JWT Token 已过期", e);
-        } catch (SignatureException | MalformedJwtException e) {
-            //token无效
-            throw new RuntimeException("无效的 JWT Token", e);
-        }
-    }
-
+    /** 校验 token（合法返回 true，过期/篡改/格式错误返回 false） */
     public static boolean validateToken(String token) {
         try {
-            parseToken(token);
+            parse(token);
             return true;
         } catch (Exception e) {
             return false;
         }
     }
 
-    //获取主题（通常是用户ID或用户名）
-    public static String getSubjectFromToken(String token) {
-        return parseToken(token).getSubject();
+    /** 获取 subject */
+    public static String getSubject(String token) {
+        return parse(token).getSubject();
     }
 
+    /** 获取全部 claims */
+    public static Claims getClaims(String token) {
+        return parse(token);
+    }
 
-    /** 获取 claims 中的字段值（token 重载：内部会解析） */
-    public static Object getClaimFromToken(String token, String key) {
-        return parseToken(token).get(key);
+    /** 获取单个 claim，例如 getClaim(token, "role", String.class) */
+    public static <T> T getClaim(String token, String name, Class<T> type) {
+        return parse(token).get(name, type);
+    }
+
+    /** 解析并验签，涉及到解析token，如果token错误或已过期则抛出自定义异常 */
+    private static Claims parse(String token) {
+        try {
+        return Jwts.parser()
+                .verifyWith(KEY)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        } catch (Exception e) {
+            throw new MyException(401, "Token错误或已过期");
+        }
     }
 }

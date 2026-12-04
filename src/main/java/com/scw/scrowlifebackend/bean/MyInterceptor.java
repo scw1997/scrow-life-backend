@@ -25,24 +25,21 @@ public class MyInterceptor implements HandlerInterceptor {
      */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-//        log.info("xxx:{}",request.getRequestURI());
         //对指定请求进行token校验，否则返回401状态码
         String token = request.getHeader("authorization");
         String formatToken = token.startsWith("Bearer ") ? token.substring(7) : token;
-        log.info("formatToken:{}",formatToken);
         if(token!=null && !token.isBlank()){
-            String username = (String) Jwt.getClaimFromToken(formatToken, "username");
+            String username = Jwt.getClaim(formatToken, "username", String.class);
             String redisTokenKey = "user:token:" + username;
             String redisToken = stringRedisTemplate.opsForValue().get(redisTokenKey);
-            log.info("redisTokenKey:{}",redisTokenKey);
             if(redisToken!=null && redisToken.equals(formatToken) && Jwt.validateToken(formatToken)){
-                log.info("redisToken1111");
                 return  true;
             }
         }
         response.setStatus(HttpServletResponse.SC_OK);
         //对象转json
-        response.getWriter().write(new ObjectMapper().writeValueAsString(Response.error(401, "Token已失效")));
+        response.setCharacterEncoding("utf-8");
+        response.getWriter().write(new ObjectMapper().writeValueAsString(Response.error(401, "token已过期或不存在")));
 
         return false;
 

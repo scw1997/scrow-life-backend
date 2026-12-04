@@ -70,8 +70,7 @@ public class UserService {
             //将当前用户的token存入redis，设置跟token一样的过期时间。用于控制一个账号不能同时多处登录
             String token = Jwt.generateToken(username,claims);
             String tokenRedisKey = "user:token:"+username;
-            log.info("username:{}", username);
-            redisTemplate.opsForValue().set(tokenRedisKey, token, Jwt.EXPIRATION_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+            redisTemplate.opsForValue().set(tokenRedisKey, token, Jwt.EXPIRE_MILLIS, java.util.concurrent.TimeUnit.MILLISECONDS);
             return new UserVo.LoginRes(token, matchUser);
         }
         throw new MyException(400, "用户不存在或账号密码错误");
