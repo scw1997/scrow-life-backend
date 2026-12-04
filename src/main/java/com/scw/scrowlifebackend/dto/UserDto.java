@@ -18,4 +18,5 @@ public class UserDto {
     private String confirmPassword;
     @NotBlank(message = "邮箱验证码不可为空", groups = {UserGroup.CreateUserGroup.class})
     private String emailCode;
+    private String avatar;
 }

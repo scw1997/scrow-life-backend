@@ -6,8 +6,6 @@ public interface UserGroup {
     }
     interface UpdateUserGroup  {
     }
-    interface DeleteUserGroup  {
-    }
     interface SendCodeGroup  {
     }
     interface FindPwdGroup{

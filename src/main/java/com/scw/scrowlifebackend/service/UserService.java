@@ -9,6 +9,9 @@ import com.scw.scrowlifebackend.entity.MyException;
 import com.scw.scrowlifebackend.entity.User;
 import com.scw.scrowlifebackend.vo.UserVo;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -18,11 +21,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
     private final UserMapper userMapper;
     private final EmailCodeService emailService;
+    private final StringRedisTemplate redisTemplate;
 
 
     @Transactional
@@ -50,19 +55,32 @@ public class UserService {
 
     }
 
+    @Transactional
     public UserVo.LoginRes login( UserDto params){
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         //查找用户名或者邮箱与传递过来的username匹配并且密码正确的用户
         wrapper.and(w->w.eq(User::getUsername, params.getUsername()).or().eq(User::getEmail, params.getUsername())).eq(User::getPassword, params.getPassword());;
         User matchUser = userMapper.selectOne(wrapper);
+        String username = matchUser.getUsername();
         if(matchUser != null){
             Map<String, Object> claims = new HashMap<>() ;
             claims.put("id", matchUser.getId());
-            claims.put("username", matchUser.getUsername());
+            claims.put("username", username);
             claims.put("email", matchUser.getEmail());
-            String token = Jwt.generateToken("token",claims);
+            //将当前用户的token存入redis，设置跟token一样的过期时间。用于控制一个账号不能同时多处登录
+            String token = Jwt.generateToken(username,claims);
+            String tokenRedisKey = "user:token:"+username;
+            log.info("username:{}", username);
+            redisTemplate.opsForValue().set(tokenRedisKey, token, Jwt.EXPIRATION_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
             return new UserVo.LoginRes(token, matchUser);
         }
         throw new MyException(400, "用户不存在或账号密码错误");
+    }
+
+    public User getMyInfo(Integer userid) {
+        log.info("userid1111:{}", userid);
+        User user = userMapper.selectById(userid);
+
+        return user;
     }
 }

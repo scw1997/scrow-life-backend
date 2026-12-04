@@ -3,6 +3,7 @@ package com.scw.scrowlifebackend.entity;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Encoders;
 import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
@@ -13,13 +14,14 @@ import java.util.Map;
  * JWT 工具类
  * 采用静态工厂模式设计，私有化构造器防止实例化和继承
  */
+@Slf4j
 public final class Jwt {
 
     // 生产环境建议从配置文件或环境变量中读取复杂密钥，严禁硬编码弱密码
     private static final String SECRET_KEY = Encoders.BASE64.encode(Keys.secretKeyFor(SignatureAlgorithm.HS256).getEncoded());
 
     // 默认过期时间：30分钟（毫秒）
-    private static final long EXPIRATION_MS = 30 * 60 * 1000L;
+    public static final long EXPIRATION_MS = 30 * 60 * 1000L;
 
     /**
      * 私有化构造器，防止外部实例化和子类继承
@@ -34,6 +36,10 @@ public final class Jwt {
      */
     private static SecretKey getSignKey() {
         return Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
+    }
+    private static boolean isStandardClaim(String key) {
+        return "sub".equals(key) || "iat".equals(key) || "exp".equals(key)
+                || "jti".equals(key) || "iss".equals(key) || "nbf".equals(key);
     }
 
     /**
@@ -55,7 +61,8 @@ public final class Jwt {
 
         // 合并自定义声明（claims字段越多，Token越长）
         if (claims != null && !claims.isEmpty()) {
-            builder.setClaims(claims);
+                builder.setClaims(claims);
+
         }
 
         return builder.compact(); // 触发编码与签名，输出最终Token字符串
@@ -69,8 +76,10 @@ public final class Jwt {
                     .parseClaimsJws(token)       // 解析并验证签名和有效期
                     .getBody();                  // 获取 Payload
         } catch (ExpiredJwtException e) {
+            //token过期
             throw new RuntimeException("JWT Token 已过期", e);
         } catch (SignatureException | MalformedJwtException e) {
+            //token无效
             throw new RuntimeException("无效的 JWT Token", e);
         }
     }
@@ -84,8 +93,14 @@ public final class Jwt {
         }
     }
 
-
-    public static String getUsernameFromToken(String token) {
+    //获取主题（通常是用户ID或用户名）
+    public static String getSubjectFromToken(String token) {
         return parseToken(token).getSubject();
+    }
+
+
+    /** 获取 claims 中的字段值（token 重载：内部会解析） */
+    public static Object getClaimFromToken(String token, String key) {
+        return parseToken(token).get(key);
     }
 }
