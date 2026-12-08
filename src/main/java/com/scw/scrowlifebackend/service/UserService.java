@@ -32,7 +32,7 @@ public class UserService {
 
     @Transactional
     public void register(UserDto params) {
-        // 1. 校验邮箱验证码（只有创建时才有这个字段）
+        // 1. 校验邮箱验证码
         Boolean checked = emailService.checkCode(params.getEmailCode(),params.getEmail() );
         if (!checked) {
             throw new MyException(400, "邮箱验证码错误或已过期");
@@ -76,8 +76,26 @@ public class UserService {
         throw new MyException(400, "用户不存在或账号密码错误");
     }
 
+    public User findPwd(UserDto params) {
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        //查找用户名或者邮箱与传递过来的username匹配并且密码正确的用户
+        wrapper.eq(User::getUsername, params.getUsername()).eq(User::getEmail, params.getEmail());
+        User matchUser = userMapper.selectOne(wrapper);
+        if(matchUser != null){
+            // 1. 校验邮箱验证码（只有创建时才有这个字段）
+            Boolean checked = emailService.checkCode(params.getEmailCode(),params.getEmail() );
+            if (!checked) {
+                throw new MyException(400, "邮箱验证码错误或已过期");
+            }
+            matchUser.setPassword(params.getConfirmPassword());
+            userMapper.updateById(matchUser);
+            return matchUser;
+
+        }
+        throw new MyException(400, "用户不存在或账号密码错误");
+    }
+
     public User getMyInfo(Integer userid) {
-        log.info("userid1111:{}", userid);
         User user = userMapper.selectById(userid);
 
         return user;

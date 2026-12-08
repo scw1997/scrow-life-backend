@@ -38,6 +38,12 @@ public class UserController {
         UserVo.LoginRes data = userService.login(params);
         return Response.success(data);
     }
+
+    @PostMapping("/find_pwd")
+    public Response findPwd(@RequestBody @Validated(UserGroup.CreateUserGroup.class) UserDto params) {
+        User data = userService.findPwd(params);
+        return Response.success(data);
+    }
     @GetMapping("/get_my_info")
     public Response getMyInfo(@RequestHeader("Authorization") String token) {
         String formatToken = token.startsWith("Bearer ") ? token.substring(7) : token;

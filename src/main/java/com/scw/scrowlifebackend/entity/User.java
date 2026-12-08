@@ -2,6 +2,7 @@ package com.scw.scrowlifebackend.entity;
 
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -28,6 +29,7 @@ public class User {
     private String email;
     private String avatar;
     private String createdAt;
+    @TableField(update = "NOW()")
     private String updatedAt;
     @JsonProperty(access = WRITE_ONLY)
     private Integer isDelete; // 0: false, 1: true
