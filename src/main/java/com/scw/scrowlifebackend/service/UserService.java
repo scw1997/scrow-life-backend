@@ -3,7 +3,6 @@ package com.scw.scrowlifebackend.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.scw.scrowlifebackend.dto.UserDto;
 import com.scw.scrowlifebackend.entity.Jwt;
-import com.scw.scrowlifebackend.group.UserGroup;
 import com.scw.scrowlifebackend.mapper.UserMapper;
 import com.scw.scrowlifebackend.entity.MyException;
 import com.scw.scrowlifebackend.entity.User;
@@ -31,7 +30,7 @@ public class UserService {
 
 
     @Transactional
-    public void register(UserDto params) {
+    public void register(UserDto.Register params) {
         // 1. 校验邮箱验证码
         Boolean checked = emailService.checkCode(params.getEmailCode(),params.getEmail() );
         if (!checked) {
@@ -56,7 +55,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserVo.LoginRes login( UserDto params){
+    public UserVo.LoginRes login( UserDto.Login params){
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         //查找用户名或者邮箱与传递过来的username匹配并且密码正确的用户
         wrapper.and(w->w.eq(User::getUsername, params.getUsername()).or().eq(User::getEmail, params.getUsername())).eq(User::getPassword, params.getPassword());;
@@ -76,7 +75,7 @@ public class UserService {
         throw new MyException(400, "用户不存在或账号密码错误");
     }
 
-    public User findPwd(UserDto params) {
+    public User findPwd(UserDto.FindPwd params) {
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         //查找用户名或者邮箱与传递过来的username匹配并且密码正确的用户
         wrapper.eq(User::getUsername, params.getUsername()).eq(User::getEmail, params.getEmail());
@@ -92,7 +91,7 @@ public class UserService {
             return matchUser;
 
         }
-        throw new MyException(400, "用户不存在或账号密码错误");
+        throw new MyException(400, "用户不存在");
     }
 
     public User getMyInfo(Integer userid) {

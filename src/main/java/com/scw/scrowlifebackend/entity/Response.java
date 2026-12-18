@@ -8,12 +8,12 @@ import java.util.List;
 
 @AllArgsConstructor
 @Data
-public class Response {
+public class Response<T extends Object> {
     private Integer code;
     private String msg;
-    private Object data;
+    private T data;
 
-    public static Response success(Object data) {
+    public static <T> Response<T> success(T data) {
         return new Response(200, "success", data);
     }
     public static Response error( String msg) {

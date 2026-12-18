@@ -10,27 +10,24 @@ import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 
+import java.time.LocalDateTime;
+
 import static com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY;
 
 @Data
 @RequiredArgsConstructor
-@TableName("sys_user")
+@TableName("user_list")
 public class User {
-
     @TableId(type = IdType.AUTO)
-    @NotNull(message = "用户ID不能为空")
-    private Integer id;
-    @NotBlank(message = "用户名不能为空")
+    private Long id;
     private String username;
-    @NotBlank(message = "密码不能为空")
     @JsonProperty(access = WRITE_ONLY)
     private String password;
-    @NotBlank(message = "邮箱不能为空")
     private String email;
     private String avatar;
-    private String createdAt;
+    private LocalDateTime createdAt;
     @TableField(update = "NOW()")
-    private String updatedAt;
+    private LocalDateTime updatedAt;
     @JsonProperty(access = WRITE_ONLY)
-    private Integer isDelete; // 0: false, 1: true
+    private Integer isDelete=0; // 0: false, 1: true
 }
